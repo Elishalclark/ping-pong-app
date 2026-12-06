@@ -42,16 +42,29 @@
           <option>Other</option>
         </select>
       </label>
-      <div class="row">
-        <label>Date<input id="f-date" type="date" required></label>
-        <label>Time<input id="f-time" type="time" required></label>
+      <div class="field">
+        <span class="lbl">Pick a date</span>
+        <div id="cal" class="cal" aria-label="Choose a date">
+          <div class="cal-head">
+            <button type="button" id="calPrev" aria-label="Previous month">&#8249;</button>
+            <strong id="calTitle"></strong>
+            <button type="button" id="calNext" aria-label="Next month">&#8250;</button>
+          </div>
+          <div class="cal-dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+          <div id="calDays" class="cal-days"></div>
+        </div>
+        <input id="f-date" type="hidden">
+        <p id="datePicked" class="picked">No date chosen yet</p>
       </div>
+      <label>Pick a time
+        <select id="f-time" required><option value="">Choose a time</option></select>
+      </label>
       <label>Notes (optional)<textarea id="f-notes" rows="3"></textarea></label>
       <p class="err" id="bookErr" role="alert"></p>
       <button class="btn" type="submit">Send booking request</button>
     </form>
     <div id="bookFallback" hidden>
-      <p>If your email app didn't open, copy this and send it to <strong>elishalclark@icloud.com</strong>:</p>
+      <p>We couldn't send your request. Please copy this and send it to <strong>elishalclark@icloud.com</strong>:</p>
       <textarea id="bookText" rows="8" readonly></textarea>
       <button class="btn" type="button" id="copyBtn">Copy request</button>
     </div>
@@ -81,13 +94,41 @@ document.getElementById('y').textContent = new Date().getFullYear();
 (function(){
   // Paste your Formspree link here, e.g. 'https://formspree.io/f/abcdwxyz'. Leave '' to use the email-app fallback only.
   var FORM_URL='https://formspree.io/f/mqpbkwaj';
-  var d=document.getElementById('f-date');
-  d.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   var $=function(i){return document.getElementById(i)};
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var today=new Date(); today.setHours(0,0,0,0);
+  var view=new Date(today.getFullYear(),today.getMonth(),1);
+  var pad=function(n){return (n<10?'0':'')+n};
+  var iso=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+  function drawCal(){
+    $('calTitle').textContent=MONTHS[view.getMonth()]+' '+view.getFullYear();
+    var box=$('calDays'); box.innerHTML='';
+    for(var i=0;i<view.getDay();i++){ box.appendChild(document.createElement('span')); }
+    var last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+    for(var n=1;n<=last;n++){
+      var d=new Date(view.getFullYear(),view.getMonth(),n);
+      var b=document.createElement('button'); b.type='button'; b.textContent=n;
+      if(d<today){ b.disabled=true; }
+      if(iso(d)===$('f-date').value){ b.className='sel'; }
+      b.onclick=(function(dd){return function(){
+        $('f-date').value=iso(dd);
+        $('datePicked').textContent='Chosen: '+dd.toDateString();
+        drawCal();
+      }})(d);
+      box.appendChild(b);
+    }
+    $('calPrev').disabled=(view.getFullYear()===today.getFullYear()&&view.getMonth()===today.getMonth());
+  }
+  $('calPrev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);drawCal();};
+  $('calNext').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);drawCal();};
+  drawCal();
+  for(var h=8;h<=18;h++){ [0,30].forEach(function(m){ if(h===18&&m===30) return;
+    var v=pad(h)+':'+pad(m), hr=h%12===0?12:h%12, label=hr+':'+pad(m)+(h<12?' AM':' PM');
+    var o=document.createElement('option'); o.value=v; o.textContent=label; $('f-time').appendChild(o); }); }
   $('bookForm').addEventListener('submit',function(e){
     e.preventDefault();
     var req=['f-name','f-phone','f-addr','f-date','f-time'];
-    for(var i=0;i<req.length;i++){ if(!$(req[i]).value.trim()){ $('bookErr').textContent='Please fill in your name, phone, address, date and time.'; $(req[i]).focus(); return; } }
+    for(var i=0;i<req.length;i++){ if(!$(req[i]).value.trim()){ $('bookErr').textContent='Please fill in your name, phone, address, and pick a date and time.'; if($(req[i]).focus) try{$(req[i]).focus()}catch(x){} return; } }
     $('bookErr').textContent='';
     var body='Booking request\n\nName: '+$('f-name').value+'\nPhone: '+$('f-phone').value+'\nAddress: '+$('f-addr').value+
       '\nService: '+$('f-service').value+'\nDate: '+$('f-date').value+'\nTime: '+$('f-time').value+
@@ -96,9 +137,11 @@ document.getElementById('y').textContent = new Date().getFullYear();
     $('bookText').value='Subject: '+subject+'\n\n'+body;
     var fallback=function(){
       $('bookFallback').hidden=false;
-      window.location.href='mailto:elishalclark@icloud.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      $('bookErr').style.color='#b00020';
+      $('bookErr').textContent='Sorry, the request could not be sent from here.';
     };
     if(!FORM_URL){ fallback(); return; }
+    $('bookErr').style.color='#b00020';
     var btn=e.target.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Sending...';
     fetch(FORM_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
       body:JSON.stringify({name:$('f-name').value,phone:$('f-phone').value,address:$('f-addr').value,service:$('f-service').value,date:$('f-date').value,time:$('f-time').value,notes:$('f-notes').value,_subject:subject})})

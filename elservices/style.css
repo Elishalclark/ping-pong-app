@@ -43,3 +43,16 @@ body{overflow-x:hidden;word-wrap:break-word}
 #bookFallback textarea{width:100%;font:inherit;font-size:16px;padding:.7rem;border:2px solid #111;border-radius:8px;margin-bottom:.75rem}
 .err{color:#b00020;min-height:1.2em;margin:0 0 .5rem}
 @media (max-width:600px){#booking .row{grid-template-columns:1fr}}
+
+#booking .field{margin-bottom:1rem}
+#booking .lbl{display:block;font-weight:600;margin-bottom:.3rem}
+.cal{border:2px solid #111;border-radius:12px;padding:.75rem}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.cal-head button{width:44px;height:44px;font-size:1.5rem;border:2px solid #111;border-radius:8px;background:#fff;cursor:pointer}
+.cal-head button:disabled{opacity:.3;cursor:default}
+.cal-dow,.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dow span{font-size:.8rem;color:#555}
+.cal-days button{aspect-ratio:1;min-height:40px;border:1px solid #ccc;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.cal-days button:disabled{color:#bbb;background:#f4f4f4;cursor:default}
+.cal-days button.sel{background:#111;color:#fff;border-color:#111}
+.picked{margin:.5rem 0 0;font-weight:400}

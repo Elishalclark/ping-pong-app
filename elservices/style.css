@@ -15,3 +15,17 @@ blockquote{margin:0;font-size:1.6rem;font-style:italic}
 .btn:hover,.btn:focus{background:#444}
 .qr{width:160px;height:160px;margin-top:1rem}
 footer{padding:1.5rem;font-size:.9rem;color:#555}
+
+/* Mobile friendliness */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;word-wrap:break-word}
+.btn{min-height:48px;line-height:1.6;touch-action:manipulation}
+@media (max-width:600px){
+  .hero{padding:2.5rem 1rem 2rem}
+  .tagline{font-size:1.1rem}
+  section{padding:2rem 1rem}
+  h2{font-size:1.6rem}
+  blockquote{font-size:1.3rem}
+  .cards{grid-template-columns:1fr}
+  .btn{display:block;width:100%;max-width:320px;margin:0 auto}
+}

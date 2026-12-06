@@ -33,6 +33,7 @@
     <p>Pick a date and time and we'll get your request by email.</p>
     <form id="bookForm" novalidate>
       <label>Your name<input id="f-name" required autocomplete="name"></label>
+      <label>Your email<input id="f-email" type="email" required autocomplete="email" inputmode="email"></label>
       <label>Phone<input id="f-phone" type="tel" required autocomplete="tel"></label>
       <label>Address<input id="f-addr" required autocomplete="street-address"></label>
       <label>Service
@@ -127,10 +128,11 @@ document.getElementById('y').textContent = new Date().getFullYear();
     var o=document.createElement('option'); o.value=v; o.textContent=label; $('f-time').appendChild(o); }); }
   $('bookForm').addEventListener('submit',function(e){
     e.preventDefault();
-    var req=['f-name','f-phone','f-addr','f-date','f-time'];
-    for(var i=0;i<req.length;i++){ if(!$(req[i]).value.trim()){ $('bookErr').textContent='Please fill in your name, phone, address, and pick a date and time.'; if($(req[i]).focus) try{$(req[i]).focus()}catch(x){} return; } }
+    var req=['f-name','f-email','f-phone','f-addr','f-date','f-time'];
+    for(var i=0;i<req.length;i++){ if(!$(req[i]).value.trim()){ $('bookErr').textContent='Please fill in your name, email, phone, address, and pick a date and time.'; if($(req[i]).focus) try{$(req[i]).focus()}catch(x){} return; } }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('f-email').value.trim())){ $('bookErr').textContent='Please enter a valid email so we can reply to you.'; return; }
     $('bookErr').textContent='';
-    var body='Booking request\n\nName: '+$('f-name').value+'\nPhone: '+$('f-phone').value+'\nAddress: '+$('f-addr').value+
+    var body='Booking request\n\nName: '+$('f-name').value+'\nEmail: '+$('f-email').value+'\nPhone: '+$('f-phone').value+'\nAddress: '+$('f-addr').value+
       '\nService: '+$('f-service').value+'\nDate: '+$('f-date').value+'\nTime: '+$('f-time').value+
       '\nNotes: '+($('f-notes').value||'-');
     var subject='Booking request: '+$('f-service').value+' on '+$('f-date').value+' at '+$('f-time').value;
@@ -144,8 +146,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
     $('bookErr').style.color='#b00020';
     var btn=e.target.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Sending...';
     fetch(FORM_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
-      body:JSON.stringify({name:$('f-name').value,phone:$('f-phone').value,address:$('f-addr').value,service:$('f-service').value,date:$('f-date').value,time:$('f-time').value,notes:$('f-notes').value,_subject:subject})})
-    .then(function(r){ if(!r.ok) throw new Error('bad'); e.target.reset(); $('bookErr').style.color='#0a6b2d'; $('bookErr').textContent='Thanks! Your booking request was sent. We will contact you to confirm.'; })
+      body:JSON.stringify({name:$('f-name').value,email:$('f-email').value,phone:$('f-phone').value,address:$('f-addr').value,service:$('f-service').value,date:$('f-date').value,time:$('f-time').value,notes:$('f-notes').value,_subject:subject})})
+    .then(function(r){ if(!r.ok) throw new Error('bad'); e.target.reset(); $('bookErr').style.color='#0a6b2d'; $('bookErr').textContent='Thanks! Your request was sent. Please watch your email (and check your spam folder) for a reply from us confirming your time.'; })
     .catch(function(){ fallback(); })
     .then(function(){ btn.disabled=false; btn.textContent='Send booking request'; });
   });

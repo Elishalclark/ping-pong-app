@@ -79,6 +79,8 @@
 <script>
 document.getElementById('y').textContent = new Date().getFullYear();
 (function(){
+  // Paste your Formspree link here, e.g. 'https://formspree.io/f/abcdwxyz'. Leave '' to use the email-app fallback only.
+  var FORM_URL='';
   var d=document.getElementById('f-date');
   d.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   var $=function(i){return document.getElementById(i)};
@@ -92,8 +94,17 @@ document.getElementById('y').textContent = new Date().getFullYear();
       '\nNotes: '+($('f-notes').value||'-');
     var subject='Booking request: '+$('f-service').value+' on '+$('f-date').value+' at '+$('f-time').value;
     $('bookText').value='Subject: '+subject+'\n\n'+body;
-    $('bookFallback').hidden=false;
-    window.location.href='mailto:elishalclark@icloud.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    var fallback=function(){
+      $('bookFallback').hidden=false;
+      window.location.href='mailto:elishalclark@icloud.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    };
+    if(!FORM_URL){ fallback(); return; }
+    var btn=e.target.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Sending...';
+    fetch(FORM_URL,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({name:$('f-name').value,phone:$('f-phone').value,address:$('f-addr').value,service:$('f-service').value,date:$('f-date').value,time:$('f-time').value,notes:$('f-notes').value,_subject:subject})})
+    .then(function(r){ if(!r.ok) throw new Error('bad'); e.target.reset(); $('bookErr').style.color='#0a6b2d'; $('bookErr').textContent='Thanks! Your booking request was sent. We will contact you to confirm.'; })
+    .catch(function(){ fallback(); })
+    .then(function(){ btn.disabled=false; btn.textContent='Send booking request'; });
   });
   $('copyBtn').addEventListener('click',function(){
     var t=$('bookText'); t.select();
